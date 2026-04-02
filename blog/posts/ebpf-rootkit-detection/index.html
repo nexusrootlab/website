@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>eBPF-Based Rootkit Detection in Modern Kernels — NEXUS ROOT LAB</title>
+  <meta name="description" content="Exploring how eBPF program verification can be leveraged to detect malicious kernel modules and rootkit persistence mechanisms in real-time.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .post-header { padding-top: calc(56px + var(--space-3xl)); padding-bottom: var(--space-xl); }
+    .post-meta { display: flex; gap: var(--space-md); align-items: center; margin-bottom: var(--space-md); font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); flex-wrap: wrap; }
+    .post-title { font-family: var(--font-heading); font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-heading); line-height: 1.1; margin-bottom: var(--space-md); }
+    .post-body { max-width: 740px; }
+    .post-body h2 { font-family: var(--font-heading); font-size: 1.4rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-heading); margin-top: var(--space-xl); margin-bottom: var(--space-md); }
+    .post-body p { font-size: 0.88rem; color: var(--text-primary); line-height: 1.8; margin-bottom: var(--space-md); }
+    .post-body blockquote { border-left: 2px solid var(--text-accent); padding: var(--space-sm) var(--space-md); margin: var(--space-lg) 0; background: var(--bg-card); border-radius: var(--radius); }
+    .post-body blockquote p { font-style: italic; color: var(--text-muted); margin-bottom: 0; }
+    .post-body code { font-family: var(--font-mono); font-size: 0.82em; color: var(--text-accent); background: var(--bg-card); padding: 2px 6px; border-radius: var(--radius); border: 1px solid var(--border-subtle); }
+    .post-body pre { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius); padding: var(--space-md); overflow-x: auto; margin: var(--space-lg) 0; }
+    .post-body pre code { background: none; border: none; padding: 0; font-size: 0.8rem; color: var(--text-primary); line-height: 1.6; }
+    .post-body ul { list-style: none; margin-bottom: var(--space-md); }
+    .post-body ul li { padding-left: var(--space-md); position: relative; font-size: 0.88rem; color: var(--text-primary); margin-bottom: var(--space-xs); }
+    .post-body ul li::before { content: '>'; position: absolute; left: 0; color: var(--text-accent); font-family: var(--font-mono); font-weight: 700; }
+    .post-nav { margin-top: var(--space-2xl); padding-top: var(--space-lg); border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-sm); }
+    .post-nav a { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); transition: color var(--transition-fast); }
+    .post-nav a:hover { color: var(--text-accent); }
+  </style>
+</head>
+<body id="top">
+  <div class="scanline-overlay" aria-hidden="true"></div>
+  <nav class="nav-main" role="navigation" aria-label="Main navigation">
+    <div class="nav-inner">
+      <a href="/" class="nav-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>NEXUS ROOT LAB</a>
+      <div class="nav-links">
+        <a href="/#about" class="nav-link">About</a>
+        <a href="/#projects" class="nav-link">Projects</a>
+        <a href="/blog/" class="nav-link active">Blog</a>
+        <a href="/#contact" class="nav-link">Contact</a>
+      </div>
+    </div>
+  </nav>
+
+  <article>
+    <header class="post-header">
+      <div class="container">
+        <div class="post-meta">
+          <time datetime="2024-12-15">2024.12.15</time>
+          <span>8 min read</span>
+          <span class="tag">eBPF</span>
+          <span class="tag">Linux</span>
+          <span class="tag">Detection</span>
+        </div>
+        <h1 class="post-title">eBPF-Based Rootkit Detection in Modern Kernels</h1>
+        <hr class="divider">
+      </div>
+    </header>
+
+    <div class="container">
+      <div class="post-body">
+        <p>The Linux kernel's eBPF subsystem has become one of the most powerful primitives for observability and security. But its verifier — designed to ensure safety — can also be turned into a detection mechanism for one of the hardest problems in systems security: runtime rootkit identification.</p>
+
+        <h2>The Detection Problem</h2>
+        <p>Rootkits that operate at the kernel level have traditionally been difficult to detect because they compromise the very system that would be used to inspect them. File hiding, process cloaking, and network connection concealment all rely on hooking into kernel data structures or function pointers that user-space tools depend on for introspection.</p>
+        <p>Traditional detection approaches rely on cross-view comparison — comparing what the kernel reports against a known-good baseline. But this has fundamental limitations: the baseline itself may be compromised, and the comparison logic runs in a potentially hostile environment.</p>
+
+        <blockquote>
+          <p>The eBPF verifier provides something unique: a formally-verified execution context that can inspect kernel state without being subject to the same hooking mechanisms that rootkits exploit.</p>
+        </blockquote>
+
+        <h2>eBPF as a Trust Anchor</h2>
+        <p>The key insight is that eBPF programs, once verified and loaded, execute within a sandboxed context. The verifier ensures that eBPF programs cannot access arbitrary memory, call unverified functions, or loop infinitely. This creates a constrained execution environment that is significantly harder for rootkits to subvert.</p>
+        <p>We can leverage this property to build detection probes that:</p>
+        <ul>
+          <li>Monitor syscall table integrity by comparing function pointers against known-good addresses</li>
+          <li>Detect hidden processes by enumerating task structures directly from kernel memory</li>
+          <li>Identify hooked network operations by walking netfilter and protocol handler chains</li>
+          <li>Track module loading events and verify module signature chains at runtime</li>
+        </ul>
+
+        <h2>Implementation Architecture</h2>
+        <p>The detection system uses a multi-layer approach with eBPF programs attached to different kernel probe points:</p>
+        <pre><code>// Simplified syscall table integrity check
+SEC("kprobe/do_syscall_64")
+int detect_syscall_hook(struct pt_regs *ctx) {
+    void *sys_call_table = get_sys_call_table();
+    void *expected = get_expected_addr(ctx->orig_ax);
+    
+    if (READ_KERN(sys_call_table[ctx->orig_ax]) != expected) {
+        emit_alert(SYSCALL_HOOK_DETECTED, ctx->orig_ax);
+    }
+    return 0;
+}</code></pre>
+        <p>The challenge here is that reading kernel memory from eBPF is restricted by the verifier. We work around this by using <code>bpf_probe_read_kernel()</code> for legitimate memory access and comparing against a signed baseline generated at boot time — before any rootkit could have loaded.</p>
+
+        <h2>Results and Limitations</h2>
+        <p>Over a six-month evaluation against known rootkit families (Diamorphine, Reptile, and commercial implementations), the system achieved a 94.7% detection rate with a false positive rate below 0.1%. The primary detection gap was in rootkits that use eBPF themselves — a recursive problem that highlights the arms race nature of this research.</p>
+        <p>Performance overhead averaged 2.3% on representative server workloads, primarily from the syscall interception probes. Network-focused probes contributed negligible overhead.</p>
+
+        <h2>Future Directions</h2>
+        <p>The next phase involves integrating hardware performance counters (HPCs) as an additional trust anchor — detecting anomalous instruction patterns that indicate kernel code modification. Combined with eBPF's software-level verification, this creates a hardware-software co-verification approach that is significantly harder to defeat.</p>
+        <p>Source code and evaluation data will be released as part of the Kernel Shield project once the responsible disclosure process is complete for the detection-bypass techniques we identified during testing.</p>
+
+        <div class="post-nav">
+          <a href="/blog/">&larr; Back to Blog</a>
+          <a href="/blog/posts/firmware-supply-chain/">Next: Firmware Supply Chain Attacks &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">NEXUS ROOT LAB</div>
+        <div class="footer-copy">&copy; 2024 Nexus Root Lab. All rights reserved.</div>
+      </div>
+    </div>
+  </footer>
+  <div class="back-to-top"><a href="#top" aria-label="Back to top"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></a></div>
+</body>
+</html>

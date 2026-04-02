@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Firmware Supply Chain Attacks: A Practical Analysis — NEXUS ROOT LAB</title>
+  <meta name="description" content="Case study on firmware supply chain compromise vectors in embedded devices.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .post-header { padding-top: calc(56px + var(--space-3xl)); padding-bottom: var(--space-xl); }
+    .post-meta { display: flex; gap: var(--space-md); align-items: center; margin-bottom: var(--space-md); font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); flex-wrap: wrap; }
+    .post-title { font-family: var(--font-heading); font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-heading); line-height: 1.1; margin-bottom: var(--space-md); }
+    .post-body { max-width: 740px; }
+    .post-body h2 { font-family: var(--font-heading); font-size: 1.4rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-heading); margin-top: var(--space-xl); margin-bottom: var(--space-md); }
+    .post-body p { font-size: 0.88rem; color: var(--text-primary); line-height: 1.8; margin-bottom: var(--space-md); }
+    .post-body blockquote { border-left: 2px solid var(--text-accent); padding: var(--space-sm) var(--space-md); margin: var(--space-lg) 0; background: var(--bg-card); border-radius: var(--radius); }
+    .post-body blockquote p { font-style: italic; color: var(--text-muted); margin-bottom: 0; }
+    .post-body code { font-family: var(--font-mono); font-size: 0.82em; color: var(--text-accent); background: var(--bg-card); padding: 2px 6px; border-radius: var(--radius); border: 1px solid var(--border-subtle); }
+    .post-body ul { list-style: none; margin-bottom: var(--space-md); }
+    .post-body ul li { padding-left: var(--space-md); position: relative; font-size: 0.88rem; color: var(--text-primary); margin-bottom: var(--space-xs); }
+    .post-body ul li::before { content: '>'; position: absolute; left: 0; color: var(--text-accent); font-family: var(--font-mono); font-weight: 700; }
+    .post-nav { margin-top: var(--space-2xl); padding-top: var(--space-lg); border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-sm); }
+    .post-nav a { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); transition: color var(--transition-fast); }
+    .post-nav a:hover { color: var(--text-accent); }
+  </style>
+</head>
+<body id="top">
+  <div class="scanline-overlay" aria-hidden="true"></div>
+  <nav class="nav-main" role="navigation" aria-label="Main navigation">
+    <div class="nav-inner">
+      <a href="/" class="nav-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>NEXUS ROOT LAB</a>
+      <div class="nav-links">
+        <a href="/#about" class="nav-link">About</a>
+        <a href="/#projects" class="nav-link">Projects</a>
+        <a href="/blog/" class="nav-link active">Blog</a>
+        <a href="/#contact" class="nav-link">Contact</a>
+      </div>
+    </div>
+  </nav>
+
+  <article>
+    <header class="post-header">
+      <div class="container">
+        <div class="post-meta">
+          <time datetime="2024-11-28">2024.11.28</time>
+          <span>12 min read</span>
+          <span class="tag">Firmware</span>
+          <span class="tag">Supply Chain</span>
+        </div>
+        <h1 class="post-title">Firmware Supply Chain Attacks: A Practical Analysis</h1>
+        <hr class="divider">
+      </div>
+    </header>
+    <div class="container">
+      <div class="post-body">
+        <p>The firmware supply chain represents one of the most consequential and least monitored attack surfaces in modern computing. Unlike application-level supply chain attacks — which gained mainstream attention through SolarWinds and Log4Shell — firmware compromises persist across OS reinstalls, survive disk wipes, and often evade standard security tooling entirely.</p>
+
+        <h2>Case Study: Industrial Controller Compromise</h2>
+        <p>In early 2024, we analyzed a compromised industrial controller firmware that had been distributed through a legitimate vendor update channel. The malicious firmware contained a modified UEFI DXE driver that established persistence below the operating system and provided covert remote access to the attacker.</p>
+        <p>The attack chain was elegant in its simplicity:</p>
+        <ul>
+          <li>Attacker compromised the vendor's build server through a developer's VPN credentials</li>
+          <li>Modified a single DXE driver in the firmware build pipeline</li>
+          <li>The vendor's signing infrastructure automatically signed the compromised firmware</li>
+          <li>Customers received the malicious update through official channels</li>
+        </ul>
+
+        <blockquote>
+          <p>Firmware signing is only as trustworthy as the build environment that produces the firmware. When the build pipeline is compromised, code signing becomes a rubber stamp for the attacker.</p>
+        </blockquote>
+
+        <h2>Detection Challenges</h2>
+        <p>Traditional firmware integrity verification relies on comparing measured boot values against known-good baselines. But this approach has critical blind spots: it cannot detect modifications to unsigned firmware regions, it trusts the initial boot ROM implicitly, and it provides no visibility into runtime firmware behavior.</p>
+        <p>Our Firmware Auditor tool addresses some of these gaps by performing static analysis on extracted firmware volumes — comparing code sections against vendor-published hashes, identifying anomalous code patterns, and flagging unauthorized modifications to boot services and runtime drivers.</p>
+
+        <h2>Defensive Architecture</h2>
+        <p>Effective firmware supply chain security requires defense in depth across multiple layers:</p>
+        <ul>
+          <li>Hardware root of trust with secure boot chain validation</li>
+          <li>Reproducible firmware builds with attested build environments</li>
+          <li>Runtime firmware monitoring using hardware performance counters</li>
+          <li>Network-level anomaly detection for firmware update channels</li>
+        </ul>
+        <p>The fundamental challenge is that firmware operates at a privilege level that makes it nearly impossible to detect compromise from within the running system. External measurement — using tools like CHIPSEC or custom hardware probes — remains the most reliable verification method.</p>
+
+        <h2>Industry Response</h2>
+        <p>Several initiatives are attempting to address firmware supply chain security at scale. The NIST SP 800-193 guidelines for platform firmware resiliency provide a framework, but adoption remains inconsistent. UEFI Secure Boot, while valuable, was never designed to protect against compromised signing keys — a limitation that has been repeatedly demonstrated in the wild.</p>
+        <p>Our ongoing research focuses on building firmware attestation mechanisms that can verify integrity without requiring trust in the firmware itself — using external hardware monitors and cryptographic proofs of execution correctness.</p>
+
+        <div class="post-nav">
+          <a href="/blog/posts/ebpf-rootkit-detection/">&larr; Prev: eBPF Detection</a>
+          <a href="/blog/">Back to Blog &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">NEXUS ROOT LAB</div>
+        <div class="footer-copy">&copy; 2024 Nexus Root Lab. All rights reserved.</div>
+      </div>
+    </div>
+  </footer>
+  <div class="back-to-top"><a href="#top" aria-label="Back to top"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></a></div>
+</body>
+</html>

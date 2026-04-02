@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BLOG — NEXUS ROOT LAB</title>
+  <meta name="description" content="Security research blog — kernel exploitation, vulnerability analysis, and systems security.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body id="top">
+  <div class="scanline-overlay" aria-hidden="true"></div>
+  <nav class="nav-main" role="navigation" aria-label="Main navigation">
+    <div class="nav-inner">
+      <a href="/" class="nav-logo" aria-label="Nexus Root Lab home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>NEXUS ROOT LAB</a>
+      <div class="nav-links">
+        <a href="/#about" class="nav-link">About</a>
+        <a href="/#projects" class="nav-link">Projects</a>
+        <a href="/blog/" class="nav-link active">Blog</a>
+        <a href="/#contact" class="nav-link">Contact</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="section" style="padding-top: calc(56px + var(--space-3xl));">
+    <div class="container">
+      <div class="section-label">// /var/log/research</div>
+      <h1 class="section-title">Research Log</h1>
+      <hr class="divider">
+      <div class="blog-grid">
+        <article class="blog-card">
+          <div class="blog-meta"><time class="blog-date" datetime="2024-12-15">2024.12.15</time><span class="blog-read-time">8 min</span></div>
+          <h3><a href="/blog/posts/ebpf-rootkit-detection/">eBPF-Based Rootkit Detection in Modern Kernels</a></h3>
+          <p class="blog-excerpt">Exploring how eBPF program verification can be leveraged to detect malicious kernel modules and rootkit persistence mechanisms in real-time.</p>
+          <div class="blog-tags"><span class="tag">eBPF</span><span class="tag">Linux</span><span class="tag">Detection</span></div>
+        </article>
+        <article class="blog-card">
+          <div class="blog-meta"><time class="blog-date" datetime="2024-11-28">2024.11.28</time><span class="blog-read-time">12 min</span></div>
+          <h3><a href="/blog/posts/firmware-supply-chain/">Firmware Supply Chain Attacks: A Practical Analysis</a></h3>
+          <p class="blog-excerpt">Case study on firmware supply chain compromise vectors in embedded devices. Analysis of three real-world incidents and defensive countermeasures.</p>
+          <div class="blog-tags"><span class="tag">Firmware</span><span class="tag">Supply Chain</span></div>
+        </article>
+        <article class="blog-card">
+          <div class="blog-meta"><time class="blog-date" datetime="2024-10-03">2024.10.03</time><span class="blog-read-time">6 min</span></div>
+          <h3><a href="#">The Evolution of ROP Chains Post-RET</a></h3>
+          <p class="blog-excerpt">From classical ROP to JOP and COP: tracing the evolution of code-reuse attacks and the never-ending arms race with control-flow integrity defenses.</p>
+          <div class="blog-tags"><span class="tag">Exploitation</span><span class="tag">ROP</span><span class="tag">Mitigation</span></div>
+        </article>
+        <article class="blog-card">
+          <div class="blog-meta"><time class="blog-date" datetime="2024-09-19">2024.09.19</time><span class="blog-read-time">10 min</span></div>
+          <h3><a href="#">Attack Surface of Confidential Computing Enclaves</a></h3>
+          <p class="blog-excerpt">Mapping the trust boundaries and attack surfaces of TEE implementations — from SGX to ARM TrustZone and emerging RISC-V enclaves.</p>
+          <div class="blog-tags"><span class="tag">TEE</span><span class="tag">SGX</span><span class="tag">Hardware</span></div>
+        </article>
+        <article class="blog-card">
+          <div class="blog-meta"><time class="blog-date" datetime="2024-08-05">2024.08.05</time><span class="blog-read-time">7 min</span></div>
+          <h3><a href="#">Can Rust Save Us? A Realistic Look at Memory Safety</a></h3>
+          <p class="blog-excerpt">Examining the actual security impact of Rust adoption in systems code — beyond the hype, looking at CVE data and real-world exploitability reductions.</p>
+          <div class="blog-tags"><span class="tag">Rust</span><span class="tag">Memory Safety</span><span class="tag">Analysis</span></div>
+        </article>
+        <article class="blog-card">
+          <div class="blog-meta"><time class="blog-date" datetime="2024-07-22">2024.07.22</time><span class="blog-read-time">9 min</span></div>
+          <h3><a href="#">A Taxonomy of Network Covert Channels</a></h3>
+          <p class="blog-excerpt">Systematic classification of covert communication methods — timing channels, storage channels, and protocol manipulation techniques for C2 evasion.</p>
+          <div class="blog-tags"><span class="tag">Covert Channels</span><span class="tag">Networking</span><span class="tag">C2</span></div>
+        </article>
+        <article class="blog-card">
+          <div class="blog-meta"><time class="blog-date" datetime="2024-06-10">2024.06.10</time><span class="blog-read-time">5 min</span></div>
+          <h3><a href="#">BPF Verifier Bypass Techniques: A Survey</a></h3>
+          <p class="blog-excerpt">Cataloging known techniques for bypassing the eBPF verifier — from Spectre-based primitives to type confusion in map operations.</p>
+          <div class="blog-tags"><span class="tag">eBPF</span><span class="tag">Exploitation</span><span class="tag">Kernel</span></div>
+        </article>
+        <article class="blog-card">
+          <div class="blog-meta"><time class="blog-date" datetime="2024-05-01">2024.05.01</time><span class="blog-read-time">11 min</span></div>
+          <h3><a href="#">The Resurgence of DMA Attacks in the Thunderbolt Era</a></h3>
+          <p class="blog-excerpt">How USB4 and Thunderbolt 4 have reopened direct memory access attack vectors, and why IOMMU configurations still fail in practice.</p>
+          <div class="blog-tags"><span class="tag">DMA</span><span class="tag">Hardware</span><span class="tag">Thunderbolt</span></div>
+        </article>
+        <article class="blog-card">
+          <div class="blog-meta"><time class="blog-date" datetime="2024-03-18">2024.03.18</time><span class="blog-read-time">8 min</span></div>
+          <h3><a href="#">Coverage-Guided Kernel Fuzzing: What Actually Works</a></h3>
+          <p class="blog-excerpt">Practical comparison of Syzkaller, kAFL, and custom fuzzers for Linux kernel vulnerability discovery — results from 6 months of continuous fuzzing campaigns.</p>
+          <div class="blog-tags"><span class="tag">Fuzzing</span><span class="tag">Kernel</span><span class="tag">Tools</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">NEXUS ROOT LAB</div>
+        <div class="footer-copy">&copy; 2024 Nexus Root Lab. All rights reserved.</div>
+      </div>
+    </div>
+  </footer>
+  <div class="back-to-top"><a href="#top" aria-label="Back to top"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></a></div>
+</body>
+</html>
